@@ -157,8 +157,8 @@ let curDay=today();
 function schedMid(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,3);setTimeout(()=>{curDay=today();midBackup(true);schedMid();if(UI.view!=='sheet')render()},t-n)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==curDay){curDay=today();midBackup(true);if(UI.view!=='sheet')render()}});
 
-const IC={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',moves:'<path d="M7 20V4M7 4L3 8M7 4l4 4M17 4v16M17 20l-4-4M17 20l4-4"/>',inv:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',save:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1"/>'};
-const TABS=[['home','الرئيسية'],['moves','الحركات'],['inv','الفواتير'],['save','التحويشة']];
+const IC={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',moves:'<path d="M7 20V4M7 4L3 8M7 4l4 4M17 4v16M17 20l-4-4M17 20l4-4"/>',inv:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',save:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+const TABS=[['home','الرئيسية'],['moves','الحركات'],['inv','الفواتير'],['save','التحويشة'],['set','الإعدادات']];
 const PWK='hisabati_pw';
 const getPw=()=>{try{return JSON.parse(localStorage.getItem(PWK)||'null')}catch(e){return null}};
 async function hashPw(p,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -170,7 +170,7 @@ let THEME='auto';try{THEME=localStorage.getItem('hisabati_theme')||'auto'}catch(
 function applyTheme(){const r=document.documentElement;if(THEME==='auto')r.removeAttribute('data-theme');else r.dataset.theme=THEME;let dk=THEME==='dark';try{dk=dk||(THEME==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?'#0E1216':'#F6F6F7'}
 applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 let UI=(()=>{let r={};try{r=JSON.parse(KV.g('hisabati_ui')||'{}')}catch(e){}
-  let view=['home','moves','inv','invd','save','report'].includes(r.view)?r.view:'home',invId=r.invId||null;
+  let view=['home','moves','inv','invd','save','report','set'].includes(r.view)?r.view:'home',invId=r.invId||null;
   if(view==='invd'&&invId&&!S.inv.find(x=>x.id===invId)){view='inv';invId=null}
   return{view,invId,rm:/^\d{4}-\d{2}$/.test(r.rm||'')&&r.rm<=mk()?r.rm:mk(),sh:null,last:''}})();
 const FP='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .13-5.35 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
@@ -217,18 +217,23 @@ function vMoves(){
    '<div class="s" style="margin-top:6px">السلفة بتنقص الكاش بس مش مصروف.</div></div>';
   if(op.length)h+='<div class="card list">'+op.slice().reverse().map(l=>'<div class="row"><div class="t">'+esc(l.who)+(l.note?' - '+esc(l.note):'')+'<div class="s">'+dlab(l.date)+'</div></div><b class="am2">'+fmt(l.amt)+'</b><button class="chip sm" data-a="loanBack" data-id="'+l.id+'">رجعت</button><button class="x" data-a="loanDel" data-id="'+l.id+'">✕</button></div>').join('')+'</div>';
   if(dn.length)h+='<div class="sub" style="margin:6px 0">اللي رجع</div><div class="card list">'+dn.slice().reverse().map(l=>'<div class="row"><div class="t">'+esc(l.who)+'<div class="s">رجعت '+dlab(l.pd||l.date)+'</div></div><b class="am2 pos">'+fmt(l.amt)+'</b></div>').join('')+'</div>';
+  return h;
+}
+function vSet(){
+  let h='<h1>الإعدادات</h1><div class="sub" style="margin-bottom:12px">النسخة الاحتياطية والمظهر والرقم السري</div>';
   const ks=Object.keys(getBK()).sort().reverse();
   h+='<div class="rw sec"><h3>نسخة احتياطية</h3></div><div class="card"><div class="s">بياخد نسخة تلقائية كل يوم الساعة ١٢ بليل لو الأبلكيشن مفتوح، ولو مش مفتوح بياخدها أول ما تفتحه. بيحتفظ بآخر ١٥ يوم. بتتمسح لو مسحت بيانات المتصفح، فنزّل ملف من وقت للتاني.</div>'+
    ks.map(k=>'<div class="fr"><span class="v" style="font-size:15px">'+k.slice(3)+'</span><button class="chip sm'+(PEND===k?' on':'')+'" data-a="bkRestore" data-id="'+k+'">'+(PEND===k?'اضغط تاني للتأكيد':'استرجع')+'</button></div>').join('')+
    '<div class="in2" style="margin-top:10px"><button class="btn sm o" style="margin:0" data-a="bkNow">انسخ دلوقتي</button><button class="btn sm o" style="margin:0" data-a="bkFile">نزّل ملف</button></div></div>';
   h+='<div class="rw sec"><h3>المظهر</h3></div><div class="card"><div class="chips" style="margin:0">'+[['auto','تلقائي'],['light','فاتح'],['dark','غامق']].map(t=>'<button class="chip'+(THEME===t[0]?' on':'')+'" data-a="theme" data-id="'+t[0]+'">'+t[1]+'</button>').join('')+'</div></div>';
   const hp=!!getPw();
-  h+='<div class="rw sec"><h3>الرقم السري</h3></div><div class="card"><div class="s" style="margin-bottom:8px">٤ أرقام بتقفل الحسابات، والفواتير بتفتح من غير رقم. بيتحفظ على الموبايل ده ومفيش استرجاع لو نسيته.</div>'+
+  h+='<div class="rw sec"><h3>الرقم السري</h3></div><div class="card"><div class="s" style="margin-bottom:8px">٤ أرقام بتقفل الحسابات والفواتير. الفواتير بترجع تبان بعد الرقم السري. بيتحفظ على الموبايل ده ومفيش استرجاع لو نسيته.</div>'+
    (hp?'<input class="fld" id="pw0" type="password" placeholder="الرقم السري الحالي">':'')+'<input class="fld" id="pw1" type="password" inputmode="numeric" maxlength="4" placeholder="'+(hp?'رقم سري جديد (٤ أرقام)':'اكتب رقم سري (٤ أرقام)')+'">'+
    '<div class="in2"><button class="btn sm" style="margin:0" data-a="pwSet">'+(hp?'غيّر الرقم السري':'احفظ الرقم السري')+'</button>'+(hp?'<button class="btn sm o" style="margin:0" data-a="pwLock">اقفل دلوقتي</button>':'')+'</div>'+(hp?'<button class="btn sm o" style="margin-top:8px" data-a="bioSet">فعّل البصمة</button><button class="txb" data-a="pwDel">شيل الرقم السري</button>':'')+'</div>';
   return h;
 }
 function vInv(){
+  if(locked())return '<h1>الفواتير</h1><div class="sub" style="margin-bottom:12px">فواتير الشغل</div>'+dock('<button class="btn" data-a="invNew">فاتورة جديدة</button>');
   const dr=S.draft,hasD=dr.lines.length||dr.job||dr.cust;
   let h='<h1>الفواتير</h1><div class="sub" style="margin-bottom:12px">فواتير الشغل</div><div class="card list">';
   if(hasD)h+='<div class="row go" data-a="invNew"><div class="t">فاتورة قيد التجهيز<div class="s">كمّلها وقفلها</div></div><span class="chev">‹</span></div>';
@@ -318,7 +323,7 @@ function vSheet(){
 }
 function render(){
   const lk=locked();let v=UI.view;if(lk&&!['inv','invd'].includes(v))v='lock';
-  const V={home:vHome,moves:vMoves,inv:vInv,invd:vInvD,save:vSave,report:vReport,sheet:vSheet,lock:vLock};
+  const V={home:vHome,moves:vMoves,inv:vInv,invd:vInvD,save:vSave,report:vReport,sheet:vSheet,lock:vLock,set:vSet};
   $('app').innerHTML=V[v]();
   const act={report:'home',invd:'inv'}[v]||v,nav=$('nav');
   nav.hidden=v==='sheet'||v==='lock';document.body.classList.toggle('nonav',v==='sheet');
@@ -422,8 +427,9 @@ async function invAct(id,kind){
     const jb=await toBlob(cv,'image/jpeg',0.92),jpg=new Uint8Array(await jb.arrayBuffer()),pb=pdfFrom(jpg,cv.width,cv.height);
     const pf=new File([pb],nm+'.pdf',{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[pf]})){await navigator.share({files:[pf],title:'فاتورة '+noStr(v)});msg.textContent='';return}
-    const d=await claude.use('downloads');if(!d)throw new Error('x');
-    await d.save({filename:nm+'.pdf',data:pb});
+    const url=URL.createObjectURL(pb),link=document.createElement('a');
+    link.href=url;link.download=nm+'.pdf';link.style.display='none';document.body.appendChild(link);link.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},1500);
     msg.textContent='اتحفظ الملف باسم '+nm+'.pdf في المكان اللي اخترته. دوّر عليه في تطبيق الملفات، ودوس مطوّل عليه واختار مشاركة عشان تبعته.';
   }catch(e){msg.textContent=(e&&e.name==='AbortError')?'':'مقدرتش أنفّذ ده هنا. جرّب «إرسال واتساب» وهتلاقي صورة الفاتورة ونص تنسخه.'}
 }
@@ -524,7 +530,12 @@ document.addEventListener('click',ev=>{
   if(a==='pdf'){invAct(id,'p');return}
   if(a==='pvClose'){$('pv').hidden=true;return}
   if(a==='pvTxt'&&PV){const t=invText(PV.v),x=$('pvTa');x.value=t;x.hidden=false;x.select();try{navigator.clipboard.writeText(t)}catch(e){}warn('النص جاهز، الصقه في واتساب (أو انسخه من الخانة)');return}
-  if(a==='pvSave'&&PV){try{claude.use('downloads').then(d=>d&&d.save({filename:PV.name,data:PV.b})).then(()=>warn('اتحفظ الملف '+PV.name)).catch(()=>warn('معرفتش أحفظ الملف هنا'))}catch(e){warn('معرفتش أحفظ الملف هنا')}return}
+  if(a==='pvSave'&&PV){try{
+    const url=URL.createObjectURL(PV.b),link=document.createElement('a');
+    link.href=url;link.download=PV.name;link.style.display='none';document.body.appendChild(link);link.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},1500);
+    warn('اتحفظ الملف '+PV.name);
+  }catch(e){warn('معرفتش أحفظ الملف هنا')}return}
   if(a==='delMove'){S.es=S.es.filter(e=>e.id!==id);save();render();return}
   if(a==='loanAdd'){const who=$('lw').value.trim(),x=nz($('la').value);if(!who||!(x>0)){warn('اكتب اسم الشخص والمبلغ');return}S.loans.push({id:uid(),who,amt:x,note:$('ln').value.trim(),date:today(),paid:false});save();render();return}
   if(a==='loanBack'){const l=S.loans.find(x=>x.id===id);if(l){l.paid=true;l.pd=today()}save();render();return}
@@ -535,7 +546,12 @@ document.addEventListener('click',ev=>{
   if(a==='goodDel'){S.goods=S.goods.filter(x=>x.id!==id);save();render();return}
   if(a==='lgDel'){delete S.bedLogo;save();render();return}
   if(a==='bkNow'){doBackup();warn('اتاخدت نسخة النهاردة');render();return}
-  if(a==='bkFile'){try{claude.use('downloads').then(d=>d&&d.save({filename:'jolife-'+today()+'.json',data:JSON.stringify(S,(k,x)=>k==='bedLogo'?undefined:x,1)})).catch(()=>warn('معرفتش أنزّل الملف هنا'))}catch(e){warn('معرفتش أنزّل الملف هنا')}return}
+  if(a==='bkFile'){try{
+    const nm='jolife-'+today()+'.json',data=JSON.stringify(S,(k,x)=>k==='bedLogo'?undefined:x,1);
+    const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),link=document.createElement('a');
+    link.href=url;link.download=nm;link.style.display='none';document.body.appendChild(link);link.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},1500);
+  }catch(e){warn('معرفتش أنزّل الملف هنا')}return}
   if(a==='bkRestore'){
     if(PEND!==id){PEND=id;render();return}
     try{const j=getBK()[PEND];if(j){const lg=S.bedLogo;S=JSON.parse(j);S.bedLogo=lg;fix();save()}}catch(e){}
@@ -573,6 +589,9 @@ document.addEventListener('change',ev=>{
   }
 });
 render();midBackup();doBackup();schedMid();
+</script>
+<script>
+try{if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}
 </script>
 </body>
 </html>
